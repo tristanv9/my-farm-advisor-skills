@@ -200,6 +200,84 @@ export DATA_PIPELINE_DATA_ROOT=/absolute/path/to/my-farm-advisor-runtime
   --all-growers
 ```
 
+Generate interactive Plotly dashboards for the EDA outputs (self-contained HTML
+companions to the static field EDA, field-season, and phenology artifacts; see
+the
+[plotly-interactive-dashboard](../eda/plotly-interactive-dashboard/SKILL.md)
+subskill). Run the static `field-eda` and `ndvi-phenology-eda` generators first
+so their CSVs exist; `--share-dir` also copies the pages into the dashboard hub:
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=/absolute/path/to/my-farm-advisor-runtime
+"${DATA_PIPELINE_DATA_ROOT}/data-pipeline/.venv/bin/python" \
+  "${DATA_PIPELINE_DATA_ROOT}/data-pipeline/src/scripts/reporting/generate_interactive_dashboard.py" \
+  --run-name assignment-3 --grower il-grower --field il-1 --year 2023 \
+  --share-dir "${DATA_PIPELINE_DATA_ROOT}/dashboard-share/interactive"
+```
+
+Generate the farm KPI dashboard — one interactive Plotly **sustainability**
+dashboard grouped into five named sections (KPI, Exploratory Visualizations,
+Geospatial Analysis, Weather Health, Soil Health) plus a closing Key findings
+narrative. KPI leads with the Sustainability Index and its rotation, balance,
+climate, and soil levers, plus Conservation Priority and operation context (field
+count, acreage, NDVI, rainfall); Soil Health covers metric definitions and a
+five-metric scorecard for Soil Health, Sustainability, Crop Stress, Conservation
+Priority, and Field Variability; Exploratory covers soil pH distribution, NDVI by
+field, environmental correlations, and a field ranking; Weather Health covers
+rainfall trends, climate anomalies, temperature/GDD, seasonal variability, and a
+weather-to-NDVI outcome panel; and Geospatial Analysis covers two maps
+(sustainability/soil; NDVI variability/environmental stress) (see the
+[farm-kpi-dashboard](../eda/farm-kpi-dashboard/SKILL.md) subskill).
+It reads the same field-EDA and phenology CSVs as the interactive dashboards plus
+the per-field SSURGO summaries (and their `ssurgo_full.csv` /
+`ssurgo_soil_types.geojson` siblings for Field Variability), daily weather, and
+field boundaries, so run those generators first; `--share-dir` also copies the page
+into the dashboard hub:
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=/absolute/path/to/my-farm-advisor-runtime
+"${DATA_PIPELINE_DATA_ROOT}/data-pipeline/.venv/bin/python" \
+  "${DATA_PIPELINE_DATA_ROOT}/data-pipeline/src/scripts/reporting/generate_farm_kpi_dashboard.py" \
+  --run-name assignment-3 \
+  --share-dir "${DATA_PIPELINE_DATA_ROOT}/dashboard-share/interactive"
+```
+
+Generate the grower KPI dashboard — the same sustainability dashboard scoped to
+one grower across all of its fields, with the same five named sections plus the
+closing Key findings narrative (see the
+[grower-kpi-dashboard](../eda/grower-kpi-dashboard/SKILL.md) subskill). It reads
+the same field-EDA and phenology CSVs plus the per-field SSURGO summaries, daily
+weather, and field boundaries, so run those generators first. `--grower` is
+required; run it once per grower. It shares the KPI math, figures, page builder,
+and sustainability scorecard with the all-growers dashboard:
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=/absolute/path/to/my-farm-advisor-runtime
+"${DATA_PIPELINE_DATA_ROOT}/data-pipeline/.venv/bin/python" \
+  "${DATA_PIPELINE_DATA_ROOT}/data-pipeline/src/scripts/reporting/generate_grower_kpi_dashboard.py" \
+  --grower ia-grower \
+  --run-name assignment-3 \
+  --share-dir "${DATA_PIPELINE_DATA_ROOT}/dashboard-share/interactive"
+```
+
+Run the opt-in live farm KPI dashboard app — a local Plotly Dash server with
+grower, year, and ranking-metric filters over the same sustainability scorecard
+(see the
+[farm-kpi-dashboard](../eda/farm-kpi-dashboard/SKILL.md) subskill). It loads the
+same field-EDA and phenology CSVs plus the per-field SSURGO summaries, daily
+weather, and field boundaries at startup, so run the generators above first. It is
+local/dev only: it
+binds `127.0.0.1`, has no authentication, and is not a substitute for the static
+page. `dash` is listed in `data-pipeline/requirements.txt`; install it with the
+normal installer (or `pip install 'dash>=2.17'` into the runtime venv):
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=/absolute/path/to/my-farm-advisor-runtime
+"${DATA_PIPELINE_DATA_ROOT}/data-pipeline/.venv/bin/python" \
+  "${DATA_PIPELINE_DATA_ROOT}/data-pipeline/src/scripts/reporting/farm_kpi_dash_app.py" \
+  --host 127.0.0.1 --port 8050
+```
+
 Expand an existing US (CSB) farm by N fields without re-selecting and
 duplicating the fields it already has. The grower/farm directory and
 `farm.json` must already exist (scaffold with

@@ -46,6 +46,43 @@ basemap, with click metadata and a field list — render from the same archive
 with `scripts/reporting/generate_grower_web_map.py`; see the
 [grower-web-map](grower-web-map/SKILL.md) subskill.
 
+Interactive Plotly dashboards — self-contained HTML companions to the static
+field EDA, field-season, and NDVI phenology artifacts — render from the same
+archive with `scripts/reporting/generate_interactive_dashboard.py`; see the
+[plotly-interactive-dashboard](../eda/plotly-interactive-dashboard/SKILL.md)
+subskill.
+
+The farm KPI dashboard — one interactive Plotly **sustainability** dashboard
+grouped into five named sections (KPI, Exploratory Visualizations, Geospatial
+Analysis, Weather Health, Soil Health) plus a closing Key findings narrative. KPI
+leads with the Sustainability Index and its rotation, balance, climate, and soil
+levers, plus Conservation Priority and operation context (field count, acreage,
+NDVI, rainfall); Soil Health covers metric definitions and a five-metric scorecard
+for Soil Health, Sustainability, Crop Stress, Conservation Priority, and Field
+Variability; Exploratory covers pH distribution, NDVI by field, correlations, and a
+field ranking; Weather Health covers rainfall trends, climate anomalies,
+temperature/GDD, seasonal variability, and a weather-to-NDVI outcome panel; and
+Geospatial Analysis covers two maps (sustainability/soil; NDVI
+variability/environmental stress) — renders from the same
+archive with `scripts/reporting/generate_farm_kpi_dashboard.py`; see the
+[farm-kpi-dashboard](../eda/farm-kpi-dashboard/SKILL.md) subskill.
+
+The grower KPI dashboard — the same sustainability dashboard scoped to one grower
+across all of its fields, with the same five named sections plus the closing Key
+findings narrative — renders from the same archive with
+`scripts/reporting/generate_grower_kpi_dashboard.py --grower <slug>`; see the
+[grower-kpi-dashboard](../eda/grower-kpi-dashboard/SKILL.md) subskill. It shares
+the KPI math, figures, page builder, and sustainability scorecard with the
+all-growers dashboard.
+
+An opt-in live version of the same sustainability dashboard — a local Plotly Dash
+server with grower, year, and ranking-metric filters — runs from the same archive
+with `scripts/reporting/farm_kpi_dash_app.py`. It is local/dev only (binds
+`127.0.0.1`, no auth) and reuses the shared KPI logic in
+`scripts/lib/farm_kpi.py`; see the
+[farm-kpi-dashboard](../eda/farm-kpi-dashboard/SKILL.md) subskill's "Live Dash
+app" section.
+
 This subskill ships the scripts that build the data-pipeline reports and
 posters. Each runtime host creates its own virtualenv inside the data tree on
 first run; the scripts auto-bootstrap that environment before continuing.
